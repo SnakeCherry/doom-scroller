@@ -1,4 +1,4 @@
-# Eye Tracker
+# doom-scroller
 
 EYE is an experimental C++ desktop app for hands-free scrolling. It uses YuNet to locate facial landmarks and ArcFace to compare detected faces with the person selected at startup. Moving your head vertically changes the height of your right eye in the webcam image and triggers scroll events. The app does not estimate where you are looking on the screen.
 
