@@ -2,7 +2,7 @@
 #include "Backend/Logger/logger.hpp"
 #include "Backend/Scroll/Scroll.hpp"
 #include "Backend/Scroll/ScrollController.h"
-#include "Backend/Scroll/Motion.hpp"
+#include <chrono>
 #include <sstream>
 
 extern Logger logger;
@@ -24,7 +24,8 @@ bool Scroll::getScrollDirection() { return scrollDirection_; }
 float Scroll::getNeutralY() { return neutralY_; }
 
 void Scroll::setNeutralY(float newNeutralY) { 
-    neutralY_ = newNeutralY; 
+    neutralY_ = newNeutralY;
+    motion_ = {};
 }
 
 float Scroll::getChangeInPosition() {
@@ -51,7 +52,9 @@ void Scroll::setScrollDirection() {
 
 int Scroll::scrollPage() {
     if (mainFace_.empty()) return 0;
-    const int lines = wheelLines(getChangeInPosition(), mainFace_.at<float>(0, 3));
+    const auto now = std::chrono::steady_clock::now().time_since_epoch();
+    const int lines = motion_.update(getChangeInPosition(), mainFace_.at<float>(0, 3),
+                                     std::chrono::duration<double>(now).count());
     if (lines) simulateScroll(lines);
     return lines;
 }

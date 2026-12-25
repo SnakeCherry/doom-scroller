@@ -6,7 +6,7 @@ So you can watch reels or read articles on your computer without moving a finger
 
 ## Choose a mode
 
-- `./run.sh` sends wheel events to the page under the pointer. The preview shows the requested direction. Hold your head about 5% of your face height above or below neutral to scroll. Press R in the preview to recalibrate.
+- `./run.sh` sends wheel events to the page under the pointer. The preview shows the requested direction. Hold your head about 5% of your face height above or below neutral to scroll. When the preview says “Hold centre”, pause at neutral for 0.2 seconds before starting another movement. This prevents a brief overshoot from reversing the scroll. Press R in the preview to recalibrate.
 - `./run.sh --feeds` sends individual arrow keys to supported Brave tabs on macOS. Bring the feed to the front after launching. Return to centre between gestures.
 
 On macOS, grant Accessibility access to the launching app or executable if prompted, then restart it. Camera permission alone is insufficient for scrolling.

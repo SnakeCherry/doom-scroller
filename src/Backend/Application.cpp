@@ -142,7 +142,8 @@ void Application::runMainApp_() {
     scroll_->setMainFace(faceRec_.getFaces());
     const int lines = scroll_->scrollPage();
     auto preview = faceRec_.visualiseFaces(frame);
-    const char* status = lines > 0 ? "Scroll up" : lines < 0 ? "Scroll down" : "Neutral";
+    const char* status = scroll_->waitingForNeutral() ? "Hold centre" :
+                         lines > 0 ? "Scroll up" : lines < 0 ? "Scroll down" : "Neutral";
     cv::putText(preview, status, {16, 35}, cv::FONT_HERSHEY_SIMPLEX, 0.85,
                 cv::Scalar(0, 255, 255), 2);
     cv::imshow(windowName_, preview);
