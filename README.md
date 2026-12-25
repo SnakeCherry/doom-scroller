@@ -2,6 +2,8 @@
 
 Le Doom-Scroller tracks your head using your right eye as a reference point. Move head up, scroll up, move head down, scroll down.
 
+So you can watch reels or read articles on your computer without moving a finger
+
 ## Build
 
 Use a C++17 compiler, CMake 3.16 or newer, and OpenCV 4 with desktop HighGUI, video capture, DNN, object detection and the contrib face and tracking modules. The build was tested on macOS with Apple Clang and OpenCV 4.13. Linux needs X11 and Xtst development libraries. The Linux and Windows scroll backends are untested here.
