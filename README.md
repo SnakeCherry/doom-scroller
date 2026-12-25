@@ -1,6 +1,6 @@
 # doom-scroller
 
-EYE is an experimental C++ desktop app for hands-free scrolling. It uses YuNet to locate facial landmarks and ArcFace to compare detected faces with the person selected at startup. Moving your head vertically changes the height of your right eye in the webcam image and triggers scroll events. The app does not estimate where you are looking on the screen.
+Le Doom-Scroller tracks your head using your right eye as a reference point. Move head up, scroll up, move head down, scroll down.
 
 ## Build
 
@@ -61,6 +61,8 @@ Double-click [Open Reels.command](head-feeds/Open%20Reels.command) or [Open TikT
 
 For each gesture with Brave in front, the tracker reads the active tab URL locally using AppleScript. It sends arrow keys only on Instagram Reel pages or supported TikTok pages (home, For You, Following and individual videos). It does not save URLs, frames or face embeddings. The sites themselves still receive normal browser traffic.
 
+Technically, integrated with [Yo-Chat](https://github.com/SnakeCherry/Yo-Chat), for the reels and tiktok command but exists here standalone too.
+
 ## Run the main tracker
 
 From the project root, run `./run.sh` or launch the built EYE executable with the project root as its working directory. On macOS, allow camera access and, if needed for scrolling, Accessibility access for the launching app. The default camera is device 0.
@@ -82,4 +84,5 @@ Scroll events can affect other applications. Matching chooses the highest positi
 
 The app processes frames locally and holds the selected face representation in memory. It does not record video, save embeddings or write tracking logs by default. Only use the camera with everyone’s consent.
 
-Older builds may have left face embeddings and logs under `out/build/`, `embeddings/` or `logs/`. These files can contain biometric data and movement measurements. Keep them private. Git ignore rules do not remove files from earlier commits. Share reviewed source files only, excluding local models, camera media, build folders and runtime data.
+
+Barely any git history since I was silly and had personal history in my dev repo, so ported over to new clean repo.
