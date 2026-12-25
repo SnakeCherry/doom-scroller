@@ -1,0 +1,64 @@
+# Eye Tracker
+
+EYE is an experimental C++ desktop app for hands-free scrolling. It uses YuNet to locate facial landmarks and ArcFace to compare detected faces with the person selected at startup. Moving your head vertically changes the height of your right eye in the webcam image and triggers scroll events. The app does not estimate where you are looking on the screen.
+
+## Build
+
+Use a C++17 compiler, CMake 3.16 or newer, and OpenCV 4 with desktop HighGUI, video capture, DNN, object detection and the contrib face and tracking modules. The build was tested on macOS with Apple Clang and OpenCV 4.13. Linux needs X11 and Xtst development libraries. The Linux and Windows scroll backends are untested here.
+
+On macOS with Homebrew, install the Xcode command line tools and run
+
+```sh
+brew install cmake opencv
+./build.sh -DOpenCV_DIR="$(brew --prefix opencv)/lib/cmake/opencv4"
+```
+
+If CMake already finds OpenCV, run `./build.sh` without arguments. The equivalent commands for a single-configuration generator are
+
+```sh
+cmake -S . -B out/build -DCMAKE_BUILD_TYPE=Debug
+cmake --build out/build --parallel
+```
+
+Python and Conan are optional for this workflow. You can compile without either model.
+
+## Supply the models
+
+Create a `models` directory in the project root. Supply actual ONNX files from sources you trust and check their terms of use. Weights are excluded from the source distribution.
+
+| File under models/ | Purpose |
+| --- | --- |
+| `face_detection_yunet_2023mar.onnx` | [OpenCV Zoo YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) detector |
+| `webface_r50_pfc.onnx` | ArcFace R50 recognition network accepting 112 × 112 RGB faces and producing 512 features |
+
+The original distribution source for the recognition weights has not been verified. The SHA-256 hashes of the files used for the synthetic test are
+
+```text
+8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4  face_detection_yunet_2023mar.onnx
+de0941494edf843c5605758cc76b104f4871c2e83fd6051fd1c7d077d659cdac  webface_r50_pfc.onnx
+```
+
+After adding both files, rerun `./build.sh` to register the optional test. Run `(cd out/build && ctest --output-on-failure)` to check detection on a blank image and matching on synthetic pixels. This test opens no camera or window and sends no scroll events.
+
+## Run
+
+From the project root, run `./run.sh` or launch the built EYE executable with the project root as its working directory. On macOS, allow camera access and, if needed for scrolling, Accessibility access for the launching app. The default camera is device 0.
+
+1. Sit in a neutral position. A single visible face is selected automatically. If there are several, click your face in the preview.
+2. Place the pointer over a scrollable test document. Move your head slightly up or down. Return to the starting height to stop.
+3. Focus the preview for keyboard controls.
+
+| Key | Action |
+| --- | --- |
+| R | Select again and reset the neutral height |
+| L | Toggle matching every tenth frame to reduce CPU use |
+| M | Shrink the preview to 300 × 150 while tracking continues |
+| Esc | Quit |
+
+Scroll events can affect other applications. Matching chooses the highest positive similarity and can switch to the wrong person. Use a single-person setting and keep the preview accessible. This prototype is unsuitable for identity verification.
+
+## Privacy
+
+The app processes frames locally and holds the selected face representation in memory. It does not record video, save embeddings or write tracking logs by default. Only use the camera with everyone’s consent.
+
+Older builds may have left face embeddings and logs under `out/build/`, `embeddings/` or `logs/`. These files can contain biometric data and movement measurements. Keep them private. Git ignore rules do not remove files from earlier commits. Share reviewed source files only, excluding local models, camera media, build folders and runtime data.
