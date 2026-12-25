@@ -5,7 +5,7 @@
 #include <Windows.h>
 
 void simulateScroll(int dY) {
-    int noOfLines = dY/8;
+    int noOfLines = dY;
     INPUT input = {0};
     input.type = INPUT_MOUSE;
     input.mi.dwFlags = MOUSEEVENTF_WHEEL;

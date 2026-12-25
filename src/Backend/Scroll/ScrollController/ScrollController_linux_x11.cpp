@@ -12,7 +12,7 @@ void simulateScroll(int dY) {
         return;
     }
     int button = (dY > 0) ? 4 : 5;
-    int noOfLines = std::abs(dY/8);
+    int noOfLines = std::abs(dY);
 
     for (int i = 0; i < noOfLines; ++i) {
         XTestFakeButtonEvent(display, button, True, CurrentTime);

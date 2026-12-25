@@ -4,6 +4,13 @@ Le Doom-Scroller tracks your head using your right eye as a reference point. Mov
 
 So you can watch reels or read articles on your computer without moving a finger
 
+## Choose a mode
+
+- `./run.sh` sends wheel events to the page under the pointer. The preview shows the requested direction. Hold your head about 5% of your face height above or below neutral to scroll. Press R in the preview to recalibrate.
+- `./run.sh --feeds` sends individual arrow keys to supported Brave tabs on macOS. Bring the feed to the front after launching. Return to centre between gestures.
+
+On macOS, grant Accessibility access to the launching app or executable if prompted, then restart it. Camera permission alone is insufficient for scrolling.
+
 ## Build
 
 Use a C++17 compiler, CMake 3.16 or newer, and OpenCV 4 with desktop HighGUI, video capture, DNN, object detection and the contrib face and tracking modules. The build was tested on macOS with Apple Clang and OpenCV 4.13. Linux needs X11 and Xtst development libraries. The Linux and Windows scroll backends are untested here.
@@ -58,7 +65,7 @@ Double-click [Open Reels.command](head-feeds/Open%20Reels.command) or [Open TikT
 
 1. Face the camera alone and hold still until the terminal prints “Ready”.
 2. Move your head down or up by a little over one tenth of your face height and hold briefly. The tracker sends one Down or Up arrow.
-3. Return to centre before repeating. If detection is lost or multiple faces appear, hold still to recalibrate.
+3. Return to centre before repeating. If detection is lost for more than 0.45 seconds or multiple faces appear, hold still to recalibrate.
 4. Press **Ctrl-C** in the tracker terminal to stop. Changing tabs or switching apps leaves the camera running.
 
 For each gesture with Brave in front, the tracker reads the active tab URL locally using AppleScript. It sends arrow keys only on Instagram Reel pages or supported TikTok pages (home, For You, Following and individual videos). It does not save URLs, frames or face embeddings. The sites themselves still receive normal browser traffic.

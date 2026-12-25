@@ -67,20 +67,27 @@ bool allowed(NSString *url) {
 void navigate(int dir) {
     NSWorkspace *ws=NSWorkspace.sharedWorkspace;
     NSRunningApplication *app=ws.frontmostApplication;
-    if(![app.bundleIdentifier isEqual:@"com.brave.Browser"]) return;
+    if(![app.bundleIdentifier isEqual:@"com.brave.Browser"]) {
+        std::cerr<<"Gesture detected. Bring Brave to the front.\n";
+        return;
+    }
     NSDictionary *error=nil;
     NSAppleScript *script=[[NSAppleScript alloc] initWithSource:
         @"tell application \"Brave Browser\" to get URL of active tab of front window"];
     NSString *url=[script executeAndReturnError:&error].stringValue;
     if(error) { std::cerr<<"Cannot check Brave tab. Check Automation permissions.\n"; return; }
-    if(!url || !allowed(url) || ws.frontmostApplication.processIdentifier!=app.processIdentifier) return;
+    if(!url || !allowed(url) || ws.frontmostApplication.processIdentifier!=app.processIdentifier) {
+        std::cerr<<"Gesture detected. Focus a supported Reels or TikTok tab.\n";
+        return;
+    }
     for(bool down : {true,false}) {
         auto event=CGEventCreateKeyboardEvent(nullptr,dir>0?125:126,down);
-        if(!event) return;
+        if(!event) { std::cerr<<"Cannot create key event.\n"; return; }
         CGEventSetFlags(event,0);
         CGEventPostToPid(app.processIdentifier,event);
         CFRelease(event);
     }
+    std::cerr<<(dir>0 ? "Down" : "Up")<<" arrow posted to Brave. Return to centre.\n";
 }
 
 int main(int argc,char **argv) try {
@@ -127,8 +134,14 @@ int main(int argc,char **argv) try {
         cv::resize(frame,small,{640,cvRound(640.*frame.rows/frame.cols)});
         detector.setInputSize(small.size());
         detector.detect(small,faces);
-        if(faces.rows!=1 || faces.at<float>(0,14)<.85) { g=Gesture{}; continue; }
         double now=std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+        if(faces.rows!=1 || faces.at<float>(0,14)<.85) {
+            // Brief dropouts must not erase calibration or count toward a gesture.
+            g.pending=0;
+            if(g.samples>=12) g.start=now;
+            if(faces.rows>1 || now-g.last>.45) g=Gesture{};
+            continue;
+        }
         int dir=g.update(now,(faces.at<float>(0,5)+faces.at<float>(0,7))/2,faces.at<float>(0,3));
         if(dir) navigate(dir);
     }

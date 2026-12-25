@@ -8,10 +8,7 @@ public:
     bool getScrollDirection();
     void setScrollDirection();
     float getChangeInPosition();
-    float getScrollSensitivity();
-    void setScrollSensitivity();
-    int setScrollLines();
-    void scrollPage();
+    int scrollPage();
     cv::Mat getMainFace();
     void setMainFace(cv::Mat newMainFace);
     float getNeutralY();
@@ -21,7 +18,6 @@ private:
     cv::Mat mainFace_;
     float neutralY_;
     bool scrollDirection_;
-    float scrollSensitivity_;
     FaceRecognition& faceRec_; // By reference NOT value
 
     void setFace_(cv::Mat newMainFace) {

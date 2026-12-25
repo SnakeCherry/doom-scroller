@@ -131,13 +131,6 @@ bool Application::findMainFace_(cv::Mat frame) {
     return true;
 }
 
-void Application::scrollWithMainFace_() {
-    cv::Mat mainFace = faceRec_.getFaces();
-    scroll_->setMainFace(mainFace);
-    scroll_->scrollPage();
-    return;
-}
-
 void Application::runMainApp_() {
     cv::Mat frame = webcam_->getFrame();
     if (frame.empty()) return;
@@ -146,8 +139,13 @@ void Application::runMainApp_() {
         cv::imshow(windowName_, frame);
         return;
     }
-    cv::imshow(windowName_, faceRec_.visualiseFaces(frame));
-    scrollWithMainFace_();
+    scroll_->setMainFace(faceRec_.getFaces());
+    const int lines = scroll_->scrollPage();
+    auto preview = faceRec_.visualiseFaces(frame);
+    const char* status = lines > 0 ? "Scroll up" : lines < 0 ? "Scroll down" : "Neutral";
+    cv::putText(preview, status, {16, 35}, cv::FONT_HERSHEY_SIMPLEX, 0.85,
+                cv::Scalar(0, 255, 255), 2);
+    cv::imshow(windowName_, preview);
 }
 
 void Application::run() {

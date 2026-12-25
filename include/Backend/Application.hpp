@@ -31,7 +31,6 @@ private:
     void setup_();                                      
     void minimise_();                                   
     cv::Mat setMainFace_(cv::Mat frame, cv::Mat faces); 
-    void scrollWithMainFace_();                         
     bool findMainFace_(cv::Mat frame);
     void runMainApp_();
 	bool getIsLowPerformanceMode_();
