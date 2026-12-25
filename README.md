@@ -40,7 +40,28 @@ de0941494edf843c5605758cc76b104f4871c2e83fd6051fd1c7d077d659cdac  webface_r50_pf
 
 After adding both files, rerun `./build.sh` to register the optional test. Run `(cd out/build && ctest --output-on-failure)` to check detection on a blank image and matching on synthetic pixels. This test opens no camera or window and sends no scroll events.
 
-## Run
+## Head Feeds for macOS
+
+Head Feeds uses vertical head movements to navigate Instagram Reels and TikTok in Brave Browser. It builds from this repository’s YuNet, webcam and logger code. It needs the OpenCV installation described above and **only the YuNet model** in the root `models/` folder. ArcFace and the main EYE executable are unnecessary for this mode.
+
+From the repository root, run
+
+```sh
+./head-feeds/build.sh
+```
+
+This builds `out/build/EYE-feed` and runs a camera-free test of the detector, gesture sequence and URL checks. The script accepts CMake options such as `-DOpenCV_DIR=...`. The regular macOS build also builds this target.
+
+Double-click [Open Reels.command](head-feeds/Open%20Reels.command) or [Open TikTok.command](head-feeds/Open%20TikTok.command) in Finder. To use an already open feed, run `./out/build/EYE-feed --watch` from the repository root. Allow Camera, Accessibility and Automation access to Brave when prompted. Keep Brave in front and avoid focusing text fields.
+
+1. Face the camera alone and hold still until the terminal prints “Ready”.
+2. Move your head down or up by a little over one tenth of your face height and hold briefly. The tracker sends one Down or Up arrow.
+3. Return to centre before repeating. If detection is lost or multiple faces appear, hold still to recalibrate.
+4. Press **Ctrl-C** in the tracker terminal to stop. Changing tabs or switching apps leaves the camera running.
+
+For each gesture with Brave in front, the tracker reads the active tab URL locally using AppleScript. It sends arrow keys only on Instagram Reel pages or supported TikTok pages (home, For You, Following and individual videos). It does not save URLs, frames or face embeddings. The sites themselves still receive normal browser traffic.
+
+## Run the main tracker
 
 From the project root, run `./run.sh` or launch the built EYE executable with the project root as its working directory. On macOS, allow camera access and, if needed for scrolling, Accessibility access for the launching app. The default camera is device 0.
 

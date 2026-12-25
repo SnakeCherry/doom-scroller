@@ -7,6 +7,9 @@ set(EXECUTABLE_NAME ${PROJECT_NAME})
 find_package(OpenCV 4 REQUIRED CONFIG COMPONENTS
     core imgproc highgui imgcodecs videoio face tracking calib3d dnn objdetect
     HINTS "${CMAKE_SOURCE_DIR}/3rdparty/opencv/build/install/lib/cmake/opencv4")
+if(APPLE)
+    enable_language(OBJCXX)
+endif()
 add_subdirectory(src)
 
 include(CTest)
@@ -16,4 +19,8 @@ if(BUILD_TESTING AND EXISTS "${PROJECT_SOURCE_DIR}/models/webface_r50_pfc.onnx"
     target_link_libraries(model_test PRIVATE Face ${OpenCV_LIBS})
     add_test(NAME synthetic_models COMMAND model_test
              WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+endif()
+
+if(APPLE)
+    add_subdirectory(head-feeds)
 endif()
